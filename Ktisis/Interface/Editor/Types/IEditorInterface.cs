@@ -66,6 +66,7 @@ public interface IEditorInterface {
 	public void OpenPoseFile(Action<string, PoseFile> handler);
 	public void OpenMcdfFile(Action<string> handler);
 	public void OpenLightFile(Action<string, LightFile> handler);
+	public void OpenCameraFile(Action<string, CameraFile> handler);
 	public void OpenSceneFile(Action<string> handler);
 	
 
@@ -73,5 +74,6 @@ public interface IEditorInterface {
 	
 	public void ExportCharaFile(CharaFile file);
 	public void ExportPoseFile(PoseFile file);
+	public void ExportCameraFile(CameraFile file);
 	public void ExportSceneFile(SceneFile file);
 }

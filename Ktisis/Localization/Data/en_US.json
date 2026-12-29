@@ -132,6 +132,11 @@
 				"load": "Open Light File",
 				"save": "Save Light File"
 			},
+			"camera": {
+				"filter": "Camera Files",
+				"load": "Open Camera File",
+				"save": "Save Camera File"
+			},
 			"mcdf": {
 				"filter": "MCDF Files",
 				"load": "Open MCDF File"
@@ -570,6 +575,8 @@
 	
 	"camera_edit": {
 		"title": "Camera Editor",
+		"import": "Import camera file",
+		"export": "Export camera file",
 		"toggles": {
 			"collide": "Collision",
 			"delimit": "Delimited",

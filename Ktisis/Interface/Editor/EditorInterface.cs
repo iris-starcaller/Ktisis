@@ -339,6 +339,10 @@ public class EditorInterface : IEditorInterface {
 		Filters = Ktisis.Locale.Translate("file.dialog.mcdf.filter") + "{.mcdf}",
 		Extension = ".mcdf"
 	};
+	private readonly static FileDialogOptions CameraFileOptions = new() {
+		Filters = Ktisis.Locale.Translate("file.dialog.camera.filter") + "{.ktcamera}",
+		Extension = ".ktcamera"
+	};
 	private readonly static FileDialogOptions SceneFileOptions = new() {
 		Filters = "Ktisis Scene Files{.ktscene}",
 		Extension = ".ktscene"
@@ -364,6 +368,9 @@ public class EditorInterface : IEditorInterface {
 	public void OpenLightFile(Action<string, LightFile> handler)
 		=> this._gui.FileDialogs.OpenFile(Ktisis.Locale.Translate("file.dialog.light.load"), handler, LightFileOptions);
 
+	public void OpenCameraFile(Action<string, CameraFile> handler)
+		=> this._gui.FileDialogs.OpenFile(Ktisis.Locale.Translate("file.dialog.camera.load"), handler, CameraFileOptions);
+
 	public void OpenReferenceImages(Action<string> handler) {
 		this._gui.FileDialogs.OpenImage(Ktisis.Locale.Translate("file.dialog.image.load"), handler);
 	}
@@ -386,5 +393,10 @@ public class EditorInterface : IEditorInterface {
 		var options = LightFileOptions;
 		options.DefaultFileName = file.Nickname;
 		this._gui.FileDialogs.SaveFile(Ktisis.Locale.Translate("file.dialog.light.save"), file, options);
+	}
+
+	public void ExportCameraFile(CameraFile file) {
+		var options = CameraFileOptions with { DefaultFileName = file.Nickname ?? string.Empty };
+		this._gui.FileDialogs.SaveFile(Ktisis.Locale.Translate("file.dialog.camera.save"), file, options);
 	}
 }

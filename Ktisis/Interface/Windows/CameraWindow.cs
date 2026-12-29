@@ -19,6 +19,8 @@ using GLib.Widgets;
 using Ktisis.Common.Extensions;
 using Ktisis.Common.Utility;
 using Ktisis.Data.Config.Sections;
+using Ktisis.Data.Files;
+using Ktisis.Editor.Camera;
 using Ktisis.Editor.Camera.Types;
 using Ktisis.Editor.Context;
 using Ktisis.Editor.Context.Types;
@@ -84,8 +86,11 @@ public class CameraWindow : KtisisWindow {
 
 		using (ImRaii.Disabled(IsWork)) {
 			ImGui.Spacing();
-			ImGui.SetNextItemWidth(ImGui.GetContentRegionAvail().X - this._toolbar);
+			var spacing = ImGui.GetStyle().ItemInnerSpacing.X;
+			ImGui.SetNextItemWidth(ImGui.GetContentRegionAvail().X - (Buttons.CalcSize() + spacing) * 2 - this._toolbar);
 			ImGui.InputText("##CameraName", ref camera.Name, 64);
+			ImGui.SameLine(0, spacing);
+			this.DrawImportExport(camera, spacing);
 
 			ImGui.Spacing();
 			ImGui.Separator();
@@ -107,6 +112,27 @@ public class CameraWindow : KtisisWindow {
 
 		ImGui.Spacing();
 		this.DrawSliders(camera);
+	}
+
+	// Import / Export
+
+	private void DrawImportExport(EditorCamera camera, float spacing) {
+		if (Buttons.IconButtonTooltip(FontAwesomeIcon.FileImport, this._ctx.Locale.Translate("camera_edit.import")))
+			this._ctx.Interface.OpenCameraFile((path, file) => this.ImportCamera(file));
+
+		ImGui.SameLine(0, spacing);
+		if (Buttons.IconButtonTooltip(FontAwesomeIcon.Save, this._ctx.Locale.Translate("camera_edit.export"))) {
+			var file = new EditorCameraConverter(camera).Save();
+			if (file != null) this._ctx.Interface.ExportCameraFile(file);
+		}
+	}
+
+	private void ImportCamera(CameraFile file) {
+		if (this._ctx.Cameras.Current is not { IsValid: true } camera || camera is WorkCamera) {
+			Ktisis.Log.Warning("Camera file not imported: no editable camera active.");
+			return;
+		}
+		new EditorCameraConverter(camera).Apply(file);
 	}
 	
 	// Toggles
