@@ -72,7 +72,7 @@ public class CameraSelector {
 				ImGui.SetScrollY(this._lastScroll);
 			// Display cameras
 			foreach (var camera in this.Cameras.GetCameras()) {
-				if (ImGui.Selectable(camera.Name, camera == current))
+				if (ImGui.Selectable($"{camera.Name}##{camera.Address}", camera == current))
 					this.Cameras.SetCurrent(camera);
 			}
 			// Save last scroll position

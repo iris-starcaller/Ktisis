@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Numerics;
 
@@ -84,14 +85,15 @@ public class CameraWindow : KtisisWindow {
 
 		this.DrawToggles(camera);
 
-		using (ImRaii.Disabled(IsWork)) {
-			ImGui.Spacing();
-			var spacing = ImGui.GetStyle().ItemInnerSpacing.X;
-			ImGui.SetNextItemWidth(ImGui.GetContentRegionAvail().X - (Buttons.CalcSize() + spacing) * 2 - this._toolbar);
+		ImGui.Spacing();
+		var spacing = ImGui.GetStyle().ItemInnerSpacing.X;
+		ImGui.SetNextItemWidth(ImGui.GetContentRegionAvail().X - (Buttons.CalcSize() + spacing) * 2 - this._toolbar);
+		using (ImRaii.Disabled(IsWork))
 			ImGui.InputText("##CameraName", ref camera.Name, 64);
-			ImGui.SameLine(0, spacing);
-			this.DrawImportExport(camera, spacing);
+		ImGui.SameLine(0, spacing);
+		this.DrawImportExport(camera, spacing);
 
+		using (ImRaii.Disabled(IsWork)) {
 			ImGui.Spacing();
 			ImGui.Separator();
 			ImGui.Spacing();
@@ -118,20 +120,22 @@ public class CameraWindow : KtisisWindow {
 
 	private void DrawImportExport(EditorCamera camera, float spacing) {
 		if (Buttons.IconButtonTooltip(FontAwesomeIcon.FileImport, this._ctx.Locale.Translate("camera_edit.import")))
-			this._ctx.Interface.OpenCameraFile((path, file) => this.ImportCamera(file));
+			this._ctx.Interface.OpenCameraFile(this.ImportCamera);
 
 		ImGui.SameLine(0, spacing);
+		using var _ = ImRaii.Disabled(IsWork);
 		if (Buttons.IconButtonTooltip(FontAwesomeIcon.Save, this._ctx.Locale.Translate("camera_edit.export"))) {
 			var file = new EditorCameraConverter(camera).Save();
 			if (file != null) this._ctx.Interface.ExportCameraFile(file);
 		}
 	}
 
-	private void ImportCamera(CameraFile file) {
-		if (this._ctx.Cameras.Current is not { IsValid: true } camera || camera is WorkCamera) {
-			Ktisis.Log.Warning("Camera file not imported: no editable camera active.");
-			return;
-		}
+	private void ImportCamera(string path, CameraFile file) {
+		if (this._ctx is not { IsValid: true, Cameras.Current: not null }) return;
+
+		file.Nickname = Path.GetFileNameWithoutExtension(path);
+
+		var camera = this._ctx.Cameras.Create();
 		new EditorCameraConverter(camera).Apply(file);
 	}
 	
